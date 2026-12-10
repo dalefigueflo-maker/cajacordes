@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Acceso - Escáner de Credenciales</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="imagenes/cordes.png" type="image/png">
+    <!-- Librería para lectura de códigos de barras y QR -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Control de Acceso</h1>
+            <p>Escanee el código de barras de su credencial</p>
+        </header>
+
+        <main>
+            <!-- Contenedor de la cámara -->
+            <div class="scanner-wrapper">
+                <div id="reader"></div>
+                <div class="controls">
+                    <button id="btn-start" class="btn primary">Iniciar Cámara</button>
+                    <button id="btn-stop" class="btn secondary" disabled>Detener Cámara</button>
+                </div>
+            </div>
+
+            <!-- Panel de resultado de autenticación -->
+            <div id="result-card" class="result-card hidden">
+                <div id="status-icon" class="icon"></div>
+                <h2 id="status-title">Esperando lectura...</h2>
+                <p id="user-name" class="detail"></p>
+                <p id="user-role" class="detail"></p>
+                <p id="scanned-code" class="code-badge"></p>
+            </div>
+
+            <!-- Entrada manual de respaldo -->
+            <div class="manual-input">
+                <input type="text" id="manual-code" placeholder="O ingrese código manual (ej. EMP-1001)">
+                <button id="btn-manual" class="btn primary">Verificar</button>
+            </div>
+
+            <!-- Registro de actividad reciente -->
+            <div class="logs-section">
+                <h3>Registro de Accesos Recientes</h3>
+                <ul id="access-logs"></ul>
+            </div>
+        </main>
+    </div>
+
+    <!-- SDK de Firebase (Compat v10.7.1) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <!-- CONFIGURACIÓN DE FIREBASE -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGbXP8czNcFIhrXx6dmaKSD13TE6ZQXsA",
+            authDomain: "clinicasystem-40eb9.firebaseapp.com",
+            projectId: "clinicasystem-40eb9",
+            storageBucket: "clinicasystem-40eb9.firebasestorage.app",
+            messagingSenderId: "160899504358",
+            appId: "1:160899504358:web:e62f5b3f44297d7ab28327",
+            measurementId: "G-Y4M5NP1V4N"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+    </script>
+
+    <!-- SCRIPT JS -->
+    <script src="script.js"></script>
+</body>
+
+</html>
