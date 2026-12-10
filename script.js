@@ -2,10 +2,11 @@
 const doctoresRef = db.collection("doctores");
 const registrosRef = db.collection("registros_acceso");
 
+const DESCANSO_ESCANEO_MS = 3000; // 3 segundos de descanso entre cada escaneo
+
 let html5QrcodeScanner = null;
 let isScanning = false;
-let lastScannedCode = null;
-let lastScanTime = 0;
+let cooldownUntil = 0;
 
 // Elementos del DOM
 const btnStart = document.getElementById("btn-start");
@@ -67,10 +68,10 @@ function suscribirRegistrosRecientes() {
                 const li = document.createElement("li");
                 const hora = data.fechaHora
                     ? data.fechaHora.toDate().toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        second: "2-digit"
-                    })
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit"
+                      })
                     : "Guardando...";
 
                 li.innerHTML = `
@@ -99,17 +100,17 @@ function mostrarResultado({ autorizado, icon, titulo, linea1, linea2, codigo }) 
 }
 
 // Buscar documento por ID en "doctores" (y respaldo por campo "cod")
-async function autenticarCredencial(codigo) {
+async function autenticarCredencial(codigo, { aplicarDescanso = false } = {}) {
     const cleanCode = codigo.trim();
     if (!cleanCode) return;
 
     const ahora = Date.now();
-    // Evitar lecturas duplicadas en menos de 3 segundos
-    if (cleanCode === lastScannedCode && (ahora - lastScanTime) < 3000) {
-        return;
+    if (aplicarDescanso) {
+        if (ahora < cooldownUntil) {
+            return;
+        }
+        cooldownUntil = ahora + DESCANSO_ESCANEO_MS;
     }
-    lastScannedCode = cleanCode;
-    lastScanTime = ahora;
 
     mostrarResultado({
         autorizado: false,
@@ -200,13 +201,14 @@ btnStart.addEventListener("click", () => {
         { facingMode: "environment" },
         config,
         (decodedText) => {
-            autenticarCredencial(decodedText);
+            autenticarCredencial(decodedText, { aplicarDescanso: true });
         },
         () => {
             // Ignorar frames sin código detectado
         }
     ).then(() => {
         isScanning = true;
+        cooldownUntil = 0;
         btnStart.disabled = true;
         btnStop.disabled = false;
     }).catch((err) => {
@@ -220,6 +222,7 @@ btnStop.addEventListener("click", () => {
         html5QrcodeScanner.stop().then(() => {
             html5QrcodeScanner.clear();
             isScanning = false;
+            cooldownUntil = 0;
             btnStart.disabled = false;
             btnStop.disabled = true;
         });
