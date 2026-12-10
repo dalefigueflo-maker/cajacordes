@@ -21,7 +21,7 @@ const userRole = document.getElementById("user-role");
 const scannedCodeEl = document.getElementById("scanned-code");
 const accessLogs = document.getElementById("access-logs");
 
-// Síntesis de sonido (Beep de confirmación o error sin archivos externos)
+// Síntesis de sonido (Solo para acceso concedido o denegado)
 function playBeep(success) {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -68,10 +68,10 @@ function suscribirRegistrosRecientes() {
                 const li = document.createElement("li");
                 const hora = data.fechaHora
                     ? data.fechaHora.toDate().toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          second: "2-digit"
-                      })
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit"
+                    })
                     : "Guardando...";
 
                 li.innerHTML = `
@@ -87,8 +87,8 @@ function suscribirRegistrosRecientes() {
         });
 }
 
-// Mostrar resultado en pantalla
-function mostrarResultado({ autorizado, icon, titulo, linea1, linea2, codigo }) {
+// Mostrar resultado en pantalla (sonido opcional: true, false o null para silencio)
+function mostrarResultado({ autorizado, sonido = null, icon, titulo, linea1, linea2, codigo }) {
     resultCard.classList.remove("hidden", "granted", "denied");
     resultCard.classList.add(autorizado ? "granted" : "denied");
     statusIcon.textContent = icon;
@@ -96,7 +96,10 @@ function mostrarResultado({ autorizado, icon, titulo, linea1, linea2, codigo }) 
     userName.textContent = linea1;
     userRole.textContent = linea2;
     scannedCodeEl.textContent = `Código: ${codigo}`;
-    playBeep(autorizado);
+
+    if (sonido === true || sonido === false) {
+        playBeep(sonido);
+    }
 }
 
 // Buscar documento por ID en "doctores" (y respaldo por campo "cod")
@@ -114,6 +117,7 @@ async function autenticarCredencial(codigo, { aplicarDescanso = false } = {}) {
 
     mostrarResultado({
         autorizado: false,
+        sonido: null,
         icon: "⏳",
         titulo: "BUSCANDO DOCTOR...",
         linea1: "Consultando colección doctores",
@@ -145,6 +149,7 @@ async function autenticarCredencial(codigo, { aplicarDescanso = false } = {}) {
 
             mostrarResultado({
                 autorizado: true,
+                sonido: true,
                 icon: "✅",
                 titulo: "DOCTOR AUTENTICADO",
                 linea1: `${nombre} — ${especialidad}`,
@@ -159,6 +164,7 @@ async function autenticarCredencial(codigo, { aplicarDescanso = false } = {}) {
         } else {
             mostrarResultado({
                 autorizado: false,
+                sonido: false,
                 icon: "❌",
                 titulo: "NO ENCONTRADO",
                 linea1: "No existe un documento con este código en doctores",
@@ -172,6 +178,7 @@ async function autenticarCredencial(codigo, { aplicarDescanso = false } = {}) {
         console.error("Error al consultar doctores:", error);
         mostrarResultado({
             autorizado: false,
+            sonido: null,
             icon: "⚠️",
             titulo: "ERROR DE CONEXIÓN",
             linea1: "No se pudo consultar Firestore",
