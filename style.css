@@ -1,13 +1,16 @@
 :root {
-    --bg-color: #0f172a;
-    --card-bg: #1e293b;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --primary: #3b82f6;
-    --primary-hover: #2563eb;
-    --success: #10b981;
-    --danger: #ef4444;
-    --border: #334155;
+    --bg-color: #071913;
+    --card-bg: #0e2920;
+    --card-elevated: #14382c;
+    --text-main: #ecfdf5;
+    --text-muted: #9bc4b2;
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --secondary-btn: #184234;
+    --secondary-hover: #215745;
+    --success: #34d399;
+    --danger: #f87171;
+    --border: #1f4d3d;
 }
 
 * {
@@ -18,7 +21,7 @@
 }
 
 body {
-    background-color: var(--bg-color);
+    background: radial-gradient(circle at top, #103327 0%, var(--bg-color) 65%);
     color: var(--text-main);
     display: flex;
     justify-content: center;
@@ -32,7 +35,7 @@ body {
     background-color: var(--card-bg);
     border-radius: 16px;
     padding: 2rem;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 12px 30px rgba(2, 15, 10, 0.65);
     border: 1px solid var(--border);
 }
 
@@ -43,6 +46,7 @@ header {
 
 header h1 {
     font-size: 1.5rem;
+    color: var(--text-main);
     margin-bottom: 0.25rem;
 }
 
@@ -52,7 +56,7 @@ header p {
 }
 
 .scanner-wrapper {
-    background: #000;
+    background: #040d09;
     border-radius: 12px;
     overflow: hidden;
     border: 2px solid var(--border);
@@ -68,7 +72,8 @@ header p {
     display: flex;
     gap: 0.5rem;
     padding: 0.75rem;
-    background-color: var(--bg-color);
+    background-color: var(--card-elevated);
+    border-top: 1px solid var(--border);
 }
 
 .btn {
@@ -78,26 +83,35 @@ header p {
     border-radius: 8px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, opacity 0.2s;
+    transition: background 0.2s, opacity 0.2s, transform 0.1s;
+}
+
+.btn:active:not(:disabled) {
+    transform: scale(0.99);
 }
 
 .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
 .btn.primary {
     background-color: var(--primary);
-    color: white;
+    color: #041811;
 }
 
 .btn.primary:hover:not(:disabled) {
     background-color: var(--primary-hover);
+    color: #ffffff;
 }
 
 .btn.secondary {
-    background-color: var(--border);
+    background-color: var(--secondary-btn);
     color: var(--text-main);
+}
+
+.btn.secondary:hover:not(:disabled) {
+    background-color: var(--secondary-hover);
 }
 
 /* Tarjeta de Resultado */
@@ -115,12 +129,12 @@ header p {
 }
 
 .result-card.granted {
-    background-color: rgba(16, 185, 129, 0.15);
+    background-color: rgba(16, 185, 129, 0.18);
     border-color: var(--success);
 }
 
 .result-card.denied {
-    background-color: rgba(239, 68, 68, 0.15);
+    background-color: rgba(248, 113, 113, 0.14);
     border-color: var(--danger);
 }
 
@@ -136,6 +150,7 @@ header p {
 
 .detail {
     font-size: 0.95rem;
+    color: var(--text-main);
     margin-bottom: 0.25rem;
 }
 
@@ -143,7 +158,9 @@ header p {
     display: inline-block;
     margin-top: 0.5rem;
     padding: 0.25rem 0.75rem;
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(6, 28, 20, 0.65);
+    border: 1px solid var(--border);
+    color: #a7f3d0;
     border-radius: 20px;
     font-family: monospace;
     font-size: 0.85rem;
@@ -158,7 +175,7 @@ header p {
 
 .manual-input input {
     flex: 2;
-    padding: 0.65rem;
+    padding: 0.65rem 0.85rem;
     border-radius: 8px;
     border: 1px solid var(--border);
     background-color: var(--bg-color);
@@ -166,8 +183,14 @@ header p {
     outline: none;
 }
 
+.manual-input input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.75;
+}
+
 .manual-input input:focus {
     border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
 }
 
 /* Logs */
@@ -186,17 +209,29 @@ header p {
     font-size: 0.85rem;
 }
 
+#access-logs::-webkit-scrollbar {
+    width: 6px;
+}
+
+#access-logs::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+}
+
 #access-logs li {
     display: flex;
     justify-content: space-between;
+    gap: 0.5rem;
     padding: 0.5rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(155, 196, 178, 0.12);
 }
 
 .log-ok {
     color: var(--success);
+    font-weight: 600;
 }
 
 .log-fail {
     color: var(--danger);
+    font-weight: 600;
 }
