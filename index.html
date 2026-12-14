@@ -4,54 +4,105 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Acceso - Escáner de Credenciales</title>
+    <title>Clínica Ángel Foianini - Sala de Espera y Control</title>
+    <!-- Google Fonts & Iconos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="imagenes/cordes.png" type="image/png">
-    <!-- Librería para lectura de códigos de barras y QR -->
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 </head>
 
-<body>
-    <div class="container">
-        <header>
-            <h1>Control de Acceso</h1>
-            <p>Escanee el código de barras de su credencial</p>
-        </header>
+<body onLoad="activarAudio()">
 
-        <main>
-            <!-- Contenedor de la cámara -->
-            <div class="scanner-wrapper">
-                <div id="reader"></div>
-                <div class="controls">
-                    <button id="btn-start" class="btn primary">Iniciar Cámara</button>
-                    <button id="btn-stop" class="btn secondary" disabled>Detener Cámara</button>
+    <!-- BANNER SUPERIOR INSTITUCIONAL -->
+    <header class="display-header">
+        <div class="brand-display">
+            <div class="brand-icon">
+                <i class="fa-solid fa-hospital"></i>
+            </div>
+            <div>
+                <h1 class="brand-title">CLÍNICA ÁNGEL FOIANINI</h1>
+                <span class="brand-subtitle">Control de Sala de Espera y Llamados</span>
+            </div>
+        </div>
+        <div class="clock-box">
+            <div id="live-time" class="time-text">00:00:00</div>
+            <div id="live-date" class="date-text">Cargando fecha...</div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL DE LA PANTALLA -->
+    <main class="display-layout">
+
+        <!-- TURNO EN ATENCIÓN -->
+        <section class="turn-highlight-card">
+            <div class="turn-badge" id="badge-estado-turno">TURNO EN ESPERA</div>
+
+            <div class="patient-highlight">
+                <span class="patient-label">PACIENTE ACTUAL</span>
+                <h2 id="current-patient" class="patient-name">Sin paciente en sala</h2>
+                <span id="current-matricula" class="patient-matricula">Matrícula: --</span>
+            </div>
+
+            <div class="doctor-highlight">
+                <div class="doc-icon">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <div class="doc-details">
+                    <span class="doc-label">MÉDICO / ESPECIALIDAD</span>
+                    <h3 id="current-doctor" class="doc-name">Esperando asignación</h3>
+                    <span id="current-spec" class="doc-spec">--</span>
                 </div>
             </div>
 
-            <!-- Panel de resultado de autenticación -->
-            <div id="result-card" class="result-card hidden">
-                <div id="status-icon" class="icon"></div>
-                <h2 id="status-title">Esperando lectura...</h2>
-                <p id="user-name" class="detail"></p>
-                <p id="user-role" class="detail"></p>
-                <p id="scanned-code" class="code-badge"></p>
+            <div class="time-highlight">
+                <i class="fa-regular fa-clock"></i> Hora de cita: <strong id="current-time">--:--</strong>
             </div>
 
-            <!-- Entrada manual de respaldo -->
-            <div class="manual-input">
-                <input type="text" id="manual-code" placeholder="O ingrese código manual (ej. EMP-1001)">
-                <button id="btn-manual" class="btn primary">Verificar</button>
+            <!-- BOTONES DE CONTROL DINÁMICOS -->
+            <div class="current-controls">
+                <button class="btn-control btn-call" onclick="llamarTurnoActual()">
+                    <i class="fa-solid fa-bullhorn"></i> Repetir Llamado
+                </button>
+                <div id="contenedor-boton-dinamico" class="dynamic-btn-slot">
+                    <button class="btn-control btn-start" onclick="empezarConsultaActual()" disabled>
+                        <i class="fa-solid fa-play"></i> Empezar Consulta
+                    </button>
+                </div>
             </div>
+        </section>
 
-            <!-- Registro de actividad reciente -->
-            <div class="logs-section">
-                <h3>Registro de Accesos Recientes</h3>
-                <ul id="access-logs"></ul>
+        <!-- PRÓXIMOS PACIENTES EN ESPERA -->
+        <section class="upcoming-turns-card">
+            <div class="card-header">
+                <i class="fa-solid fa-list-ol"></i>
+                <h3>Próximos Pacientes en Espera & Control de Ingreso</h3>
             </div>
-        </main>
-    </div>
+            <div class="table-container">
+                <table class="display-table">
+                    <thead>
+                        <tr>
+                            <th>Hora Cita</th>
+                            <th>Paciente</th>
+                            <th>Matrícula</th>
+                            <th>Médico / Especialidad</th>
+                            <th>Acción de Ingreso</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-proximos-turnos">
+                        <!-- Se llena en tiempo real por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
 
-    <!-- SDK de Firebase (Compat v10.7.1) -->
+    <!-- NOTIFICACIÓN DE AUDIO ACTIVO -->
+
+
+    <!-- SDKs DE FIREBASE -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
@@ -59,13 +110,13 @@
     <!-- CONFIGURACIÓN DE FIREBASE -->
     <script>
         const firebaseConfig = {
-            apiKey: "AIzaSyBGbXP8czNcFIhrXx6dmaKSD13TE6ZQXsA",
-            authDomain: "clinicasystem-40eb9.firebaseapp.com",
-            projectId: "clinicasystem-40eb9",
-            storageBucket: "clinicasystem-40eb9.firebasestorage.app",
-            messagingSenderId: "160899504358",
-            appId: "1:160899504358:web:e62f5b3f44297d7ab28327",
-            measurementId: "G-Y4M5NP1V4N"
+            apiKey: "AIzaSyDd0Wv-qKco_UorezKjEMmzg5tqt2l9Tj8",
+            authDomain: "cajasystem.firebaseapp.com",
+            projectId: "cajasystem",
+            storageBucket: "cajasystem.firebasestorage.app",
+            messagingSenderId: "883960085829",
+            appId: "1:883960085829:web:789d5527ccb2519394922c",
+            measurementId: "G-32H5XVSP1N"
         };
         firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
